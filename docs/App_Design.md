@@ -166,6 +166,8 @@ Stats:    27 changes · Approved 9 · Pending 16 · Follow-up 1 · Rejected 1 ·
 | Ctrl+A | Select all shown |
 | Ctrl+F | Search |
 | Ctrl+E | Export |
+| Ctrl+1 / Ctrl+2 / Ctrl+3 | Scroll mode: Smart / Normal / Independent (viewer, crop editor) |
+| Ctrl+L | Re-align here (viewer, crop editor) |
 
 Single-letter keys work only when no text box has focus.
 Filters: status, type, heading; search in text, heading and #No.
@@ -319,6 +321,10 @@ close changes → one crop with all boxes, far apart → stacked crops; warning 
 shrink a lot because of Excel's 409 pt row limit), **Split** (undo merge).
 Edited auto rows become **AutoEdited** (`edits` records crop / merged); merged rows keep the
 original engine numbers in `origin_ids`.
+The crop editor shows the old and latest document side by side, opened at the selected change on
+both sides (pages from the detection). It has the same scroll modes and **Re-align here** as the
+Advanced-mode viewer (11.1); default for re-cropping: **Smart sync**. Use **Independent** when the
+old and new areas are far apart (e.g. moved content).
 
 ## 11. V1.2 – Advanced mode
 
@@ -328,6 +334,25 @@ original engine numbers in `origin_ids`.
 - Draw an old crop and/or a latest crop → one **Manual** row (`source = Manual`, crop = the change; no detection).
 - Rows go to the same Review page.
 - Using **Continue in Advanced** after an Auto run sets `missed_check_done` (used for estimated recall).
+
+### 11.1 Scroll modes (Advanced viewer and crop editor)
+
+| Mode | Behaviour | Use when |
+|---|---|---|
+| **Smart sync** (default) | The same paragraph stays lined up on both sides, even when pages were added or removed | Normal use |
+| **Normal sync** | Both sides scroll by the same amount (same page and position) | Same layout in both files, or smart sync is off |
+| **Independent** | Each side scrolls on its own | Comparing distant places (e.g. moved content) |
+
+- Smart sync uses only the **unchanged parts that match exactly** in both documents (identical
+  headings, paragraphs, table rows) as anchors – not the detected changes – so wrong detections do
+  not disturb it. Between anchors it scrolls proportionally; where there is no anchor nearby
+  (e.g. a large new section) it falls back to Normal sync for that stretch.
+- **Re-align here** (`Ctrl+L`): scroll each side to the matching spot and press it; both sides stay
+  locked with that offset (works in every mode).
+- Switch modes from the toolbar or with `Ctrl+1` Smart / `Ctrl+2` Normal / `Ctrl+3` Independent;
+  the current mode is always shown in the toolbar.
+- The chosen mode is remembered per session and as the default in Settings (V1.3); one setting is
+  shared by the Advanced viewer and the crop editor.
 
 ## 12. V1.3 – Settings and Help
 
@@ -423,3 +448,22 @@ The engine stays independent of the app: engine fixes need no app changes.
 - **LLMOps log** per request: agent name, prompt version (`prompts/translate_vN.txt`), batch size,
   seconds, tokens in/out, result per row (accepted ✓ / rejected ✗ / edited). No document text in
   the statistics database.
+
+  ### 15.4 Later: translation memory / glossary (RAG)
+
+Goal: consistent translations across specs by reusing the team's earlier, accepted translations.
+
+- **Store**: every translation the reviewer **accepts or edits** (JP text → final EN text, term
+  pairs such as 警告音 → "warning buzzer", signal names kept as-is) in a **local** SQLite file on
+  the laptop (never in git). Covered by the VIO approval for confidential content; check again
+  before sharing it with the team.
+- **Retrieve**: before a translation batch, find the most similar earlier sentences and matching
+  glossary terms – first simple text similarity / exact term matches; later VIO **embeddings**
+  (`/embeddings`) if that is not good enough.
+- **Prompt**: add the matches to the request ("Use these approved translations where they fit: …").
+- **Measure** (LLMOps): acceptance rate and edit rate **with vs. without** translation memory,
+  per prompt version.
+- **No LangChain**: plain API calls + a small retrieval function are enough and easier to
+  maintain; reconsider only for multi-step agents with tools.
+- Other RAG ideas (lower priority): search past CPA sessions; explain a change using the
+  surrounding section.
