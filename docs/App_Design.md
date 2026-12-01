@@ -277,7 +277,7 @@ renaming an engine setting never breaks the database.
 
 | Metric | Formula | Available |
 |---|---|---|
-| **Approval rate** | approved Auto/AutoEdited rows ÷ auto changes found | V1.0 |
+| **Approval rate** | approved Auto/AutoEdited rows ÷ reviewed Auto/AutoEdited rows | V1.0 |
 | **False-alarm rate** | rows rejected as *False alarm* ÷ auto changes found | V1.1 (reject reasons) |
 | **Manual addition rate** | Manual rows ÷ final rows | V1.2 |
 | **Estimated recall** | auto rows kept ÷ (auto rows kept + Manual rows) – only sessions with `missed_check_done`, never Advanced-only sessions | V1.2 |
