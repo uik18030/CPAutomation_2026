@@ -172,7 +172,7 @@ Not planned: multi-user/roles/audit trail.
 |---|---|---|
 | **1** | convert.py (`needs_password`, `try_password` above `ensure_password`), new `cpa/app/__init__.py`, new `cpa/app/theme.py` | ✅ Done (commit 335d1ca), identical to reference |
 | 2 | cpa/app/worker.py (background jobs) | ✅ Done (commit a3a2851), identical to reference |
-| 3 | cpa/app/session.py (model, auto-save, undo) | ✅ Done (commit a3a2851)|
+| 3 | cpa/app/session.py (model, auto-save, undo) | ✅ Done (commit 984a625 + fix), identical to reference |
 | 4 | cpa/app/stats.py (SQLite + engine block) | to build |
 | 5 | cpa/app/home.py (Main page A–D) | to build (mockup ready) |
 | 6 | cpa/app/new_session.py (quick start, swap) | to build |

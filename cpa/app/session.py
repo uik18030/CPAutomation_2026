@@ -100,7 +100,7 @@ class Session:
         root = Path(sessions_root or ROOT / "output" / "sessions")
         sid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
         folder = root / sid
-        folder.mkdir(parent=True, exist_ok=True)
+        folder.mkdir(parents=True, exist_ok=True)
         now = time.time()
         data = {"id": sid, "name": name, "mode": mode, "created": now, "updated": now,
                 "old_file": file_info(old_path), "new_file": file_info(new_path),
@@ -190,7 +190,7 @@ class Session:
             self._apply(r, field_name, value)
         if step:
             self.undo_stack.append(step)
-            self.redo_stack.clear
+            self.redo_stack.clear()
             self.save()
         return len(step)
 

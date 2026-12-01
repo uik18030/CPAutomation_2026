@@ -47,7 +47,7 @@ Both modes always end on the **same Review page**.
 | **V1.1** | **Crop editor** on the Review page: edit / re-crop / delete / duplicate / **merge** rows |
 | **V1.2** | **Advanced mode**: side-by-side viewer with **smart sync scroll**, manual crops; **Switch to Advanced** from Review |
 | **V1.3** | Settings page (engine profiles, template, theme, defaults), Help pages, "files look swapped" warning |
-| Later | VIO (AI) features, MLflow / analytics dashboard, OCR (only if needed) |
+| Later | VIO (AI) features, translation memory / glosarry (RAG, 15.4), MLflow / analytics dashboard, OCR (only if needed) |
 | Not planned | Multi-user review, roles/permissions, audit trail (need a server) |
 
 ---
