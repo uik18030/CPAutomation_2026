@@ -253,8 +253,7 @@ approval rate, VIO acceptance).
 
 ## 9. Next actions when resuming
 
-1. Ask whether V1.0 step 1 has been typed and pushed; check it (theme.py must be identical to
-   reference/cpa/app/theme.py; `{{ }}` braces are the usual mistake; convert.py helpers).
+1. V1.0 steps 1-3 done. Next step 4 cpa/app/stats.py (SQLite: runs with engine block, decisions, sessions; no document text; feeds main page "This month" D). Build + test first, then send
 2. Continue V1.0 step 2 (worker.py), then steps 3–9 – build + screenshot-test each first.
 3. When convenient: user reruns real medium/large files with the final engine and reports.
 4. Optional in parallel: tools/evaluate.py + MLflow on tests/synthetic (MLOps Part A).
