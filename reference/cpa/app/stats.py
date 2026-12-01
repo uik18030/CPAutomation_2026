@@ -6,11 +6,9 @@ Stored: runs (engine block, pages, seconds, changes found), review decisions per
 NOT stored: document text, "what changed" lines, comments, file paths.
 File: output/cpa_stats.sqlite
 """
-
 from __future__ import annotations
-from enum import auto
 
-import datatime as dt
+import datetime as dt
 import json
 import sqlite3
 import time
@@ -19,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "output" / "cpa_stats.sqlite"
-SHCHEMA_VERSION = 1
+SCHEMA_VERSION = 1
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -42,12 +40,12 @@ class Stats:
         self.path = Path(path or DB_PATH)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path)
-        self.db.execute(_SCHEMA)
+        self.db.executescript(_SCHEMA)
         if self.db.execute("PRAGMA user_version").fetchone()[0] < SCHEMA_VERSION:
             self.db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         self.db.commit()
 
-    def close(self):
+    def close(self) -> None:
         self.db.close()
 
     # ---------------------------------------------------------------- writing
@@ -64,7 +62,7 @@ class Stats:
         session.save()
         return run_id
 
-    def sync_session(self, session):
+    def sync_session(self, session) -> None:
         """Copy the session's current review state (no text) into the database."""
         run_id = session.data.get("run_id")
         now = time.time()
@@ -82,12 +80,12 @@ class Stats:
         self.db.commit()
 
     # ---------------------------------------------------------------- reading
-    def month_summary(self, year:int | None =  None, month: int | None = None) -> dict:
+    def month_summary(self, year: int | None = None, month: int | None = None) -> dict:
         """Numbers for the main page "This month" (D) + 6-month trends for the small lines."""
         today = dt.date.today()
         year, month = year or today.year, month or today.month
-        months = [_shift(year, month, -k) for k in range(5, -1, -1)] 
-        trend = [self.month(y, m) for y, m in months]
+        months = [_shift(year, month, -k) for k in range(5, -1, -1)]          # oldest .. this month
+        trend = [self._month(y, m) for y, m in months]
         cur = trend[-1]
         return dict(cur, trend={k: [t[k] for t in trend] for k in
                                 ("sessions", "changes_reviewed", "approval_rate", "avg_review_minutes")})
@@ -99,7 +97,8 @@ class Stats:
         sids = [r[0] for r in self.db.execute(
             "SELECT DISTINCT session_id FROM runs WHERE time >= ? AND time < ?", (start, end))]
         if not sids:
-            return dict(sessions=0, sessions_done=0, changes_reviewed=0, approval_rate=None, avg_review_minutes=None, estimated_recall=None)
+            return dict(sessions=0, sessions_done=0, changes_reviewed=0, approval_rate=None,
+                        avg_review_minutes=None, estimated_recall=None)
         q = ",".join("?" * len(sids))
         latest = [r[0] for r in self.db.execute(
             f"SELECT run_id FROM runs r WHERE session_id IN ({q}) AND time = "
@@ -117,7 +116,7 @@ class Stats:
         return dict(sessions=len(sids), sessions_done=done, changes_reviewed=reviewed,
                     approval_rate=approval, avg_review_minutes=avg,
                     estimated_recall=self._recall([s for *_, m, s in sess if m], latest))
-    
+
     def _recall(self, checked_sessions: list[str], latest_runs: list[str]):
         """Estimated recall (V1.2): auto rows kept ÷ (auto rows kept + Manual rows),
         only for sessions where the reviewer looked for missed changes."""
@@ -138,3 +137,4 @@ class Stats:
 def _shift(year: int, month: int, k: int) -> tuple[int, int]:
     """(year, month) moved by k months."""
     n = year * 12 + (month - 1) + k
+    return n // 12, n % 12 + 1

@@ -173,7 +173,7 @@ Not planned: multi-user/roles/audit trail.
 | **1** | convert.py (`needs_password`, `try_password` above `ensure_password`), new `cpa/app/__init__.py`, new `cpa/app/theme.py` | ✅ Done (commit 335d1ca), identical to reference |
 | 2 | cpa/app/worker.py (background jobs) | ✅ Done (commit a3a2851), identical to reference |
 | 3 | cpa/app/session.py (model, auto-save, undo) | ✅ Done (commit 984a625 + fix), identical to reference |
-| 4 | cpa/app/stats.py (SQLite + engine block) | to build |
+| 4 | cpa/app/stats.py (SQLite + engine block, decisions, sessions, month summary) | ✅ Done (commit 2a4bab3), identical to reference; tested 17/17 (approval rate over reviewed auto rows, recall only with missed check, no text/paths in DB) |
 | 5 | cpa/app/home.py (Main page A–D) | to build (mockup ready) |
 | 6 | cpa/app/new_session.py (quick start, swap) | to build |
 | 7 | cpa/app/review.py (list, preview, actions, batch, filters) | to build |
@@ -253,7 +253,7 @@ approval rate, VIO acceptance).
 
 ## 9. Next actions when resuming
 
-1. V1.0 steps 1-3 done. Next step 4 cpa/app/stats.py (SQLite: runs with engine block, decisions, sessions; no document text; feeds main page "This month" D). Build + test first, then send
+1. V1.0 steps 1–4 done. Next: step 5 cpa/app/home.py (Main page A–D from docs/mockups + reference/mockups/mockups.py; "This month" from stats.month_summary, sessions from session.list_sessions). Build + screenshot-test first, then send.
 2. Continue V1.0 step 2 (worker.py), then steps 3–9 – build + screenshot-test each first.
 3. When convenient: user reruns real medium/large files with the final engine and reports.
 4. Optional in parallel: tools/evaluate.py + MLflow on tests/synthetic (MLOps Part A).
