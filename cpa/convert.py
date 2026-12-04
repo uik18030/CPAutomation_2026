@@ -11,6 +11,7 @@ from pathlib import Path
 
 _WD_EXPORT_FORMAT_PDF = 17
 _WD_DO_NOT_SAVE_CHANGES = 0
+_WD_ERR_PASSWORD = 5408
 _WD_ALERTS_NONE = 0
 
 def to_pdf(src: str | Path, out_dir: str | Path, prefix: str = "") -> Path:
@@ -79,7 +80,12 @@ def _word_to_pdf(src: Path, dst: Path) -> None:
             old_update_at_print = None
 
         # Open(FileName, ConfirmConversions, ReadOnly, AddToRecentFiles)
-        doc = word.Documents.Open(str(src), False, True, False)
+        try:
+            doc = word.Documents.Open(str(src), False, True, False, get_password(src) or "-")
+        except Exception as e:
+            if _is_password_error(e):
+                raise WordPasswordError(f"Wrong or missing password for Word file: {src}") from None 
+            raise
         _lock_all_fields(doc)
         doc.ExportAsFixedFormat(str(dst), _WD_EXPORT_FORMAT_PDF)
     finally:
@@ -155,3 +161,16 @@ def ensure_password(pdf_path) -> None:
         except pdfium.PdfiumError:
             print("Wrong password, try again.")
     raise PermissionError(f"Could not open (wrong password): {pdf_path}")
+
+class WordPasswordError(Exception):
+    pass
+
+def set_password(path, pw: str) -> None:
+    """Remember *pw* for a Word file in this tun (never stored on disk)."""
+    _PASSWORDS[_key(path)] = pw
+
+def _is_password_error(e: Exception) -> bool:
+    info = getattr(e, "excepinfo", None) or ()
+    code = info[5] if len(info) >5 and info[5] else getattr(e, "hresult", 0)
+    return (code or 0) & 0xFFFF == _WD_ERR_PASSWORD or "password" in str(e).lower()
+
